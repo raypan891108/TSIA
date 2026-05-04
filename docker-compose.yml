@@ -1,0 +1,134 @@
+services:
+
+  # ── 資料庫 ────────────────────────────────────────────────────
+  postgres:
+    image: postgres:15.6-alpine
+    container_name: tsia_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # port 5432 不對外暴露，僅容器內網存取
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:8.5
+    container_name: tsia_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    # port 5050 不對外暴露，由 Nginx /pgadmin/ 代理（IP 白名單）
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── 後端 API ─────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: tsia_api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+    # Nginx 部署完成後可移除此行，並以防火牆封鎖 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - /app/venv
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── 排程器（獨立容器，與 API 解耦）─────────────────────────
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: tsia_scheduler
+    restart: unless-stopped
+    command: python scheduler_main.py
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+    volumes:
+      - .:/app
+      - /app/venv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 35s
+
+  # ── 前端 ─────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: tsia_frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: ""
+    # Nginx 部署完成後可移除此行，並以防火牆封鎖 3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/vite.config.ts:/app/vite.config.ts
+      - ./frontend/tailwind.config.js:/app/tailwind.config.js
+      - ./frontend/postcss.config.js:/app/postcss.config.js
+      - /app/node_modules
+    depends_on:
+      - api
+
+  # ── n8n 排程自動化 ───────────────────────────────────────────
+  n8n:
+    image: n8nio/n8n:1.40.0
+    container_name: tsia_n8n
+    restart: unless-stopped
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_SECURE_COOKIE: "false"
+      TZ: Asia/Taipei
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: Asia/Taipei
+    # port 5678 不對外暴露
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - api
+
+  # ── Nginx 反向代理（對外唯一入口）───────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: tsia_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # Let's Encrypt SSL 憑證（申請後自動掛載）
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - api
+      - frontend
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  n8n_data:

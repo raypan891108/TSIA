@@ -1,0 +1,9 @@
+from .admin_users import router as admin_users_router
+from .auth import router as auth_router
+from .bot import router as bot_router
+from .crawler import router as crawler_router
+from .gpt import router as gpt_router
+from .ml import router as ml_router
+from .notify import router as notify_router
+from .stocks import router as stocks_router
+from .watchlist import router as watchlist_router

@@ -1,0 +1,140 @@
+{
+  "name": "TSIA 每日自動分析",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 6 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "node-schedule",
+      "name": "每日 14:30 觸發（週一至週五）",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300],
+      "notes": "台灣時間 14:30 = UTC 06:30。需確認 n8n TZ=Asia/Taipei。"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/auth/login",
+        "sendBody": true,
+        "contentType": "form",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "username", "value": "admin" },
+            { "name": "password", "value": "={{ $env.TSIA_ADMIN_PASSWORD }}" }
+          ]
+        }
+      },
+      "id": "node-login",
+      "name": "取得 JWT Token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300],
+      "notes": "在 n8n 環境變數設定 TSIA_ADMIN_PASSWORD=tsia2026"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/crawler/daily",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $node[\"取得 JWT Token\"].json.access_token }}"
+            }
+          ]
+        },
+        "options": { "timeout": 300000 }
+      },
+      "id": "node-crawler",
+      "name": "觸發每日爬蟲",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "minutes"
+      },
+      "id": "node-wait",
+      "name": "等待爬蟲完成（5 分鐘）",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/notify/daily",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $node[\"取得 JWT Token\"].json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "node-notify",
+      "name": "推播 LINE 每日日報",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/notify/test",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $node[\"取得 JWT Token\"].json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={ \"message\": \"⚠️ TSIA 每日日報推播失敗，請檢查系統狀態。\" }"
+      },
+      "id": "node-error-notify",
+      "name": "推播錯誤通知",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1120, 460]
+    }
+  ],
+  "connections": {
+    "每日 14:30 觸發（週一至週五）": {
+      "main": [[ { "node": "取得 JWT Token", "type": "main", "index": 0 } ]]
+    },
+    "取得 JWT Token": {
+      "main": [[ { "node": "觸發每日爬蟲", "type": "main", "index": 0 } ]]
+    },
+    "觸發每日爬蟲": {
+      "main": [[ { "node": "等待爬蟲完成（5 分鐘）", "type": "main", "index": 0 } ]]
+    },
+    "等待爬蟲完成（5 分鐘）": {
+      "main": [[ { "node": "推播 LINE 每日日報", "type": "main", "index": 0 } ]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": ""
+  },
+  "meta": {
+    "description": "每日 14:30（台灣時間）自動觸發：爬蟲 → 等待 → LINE 推播日報。匯入 n8n 後需手動啟用並設定環境變數 TSIA_ADMIN_PASSWORD。"
+  }
+}

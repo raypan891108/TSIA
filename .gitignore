@@ -1,0 +1,32 @@
+# 環境與憑證
+.env
+CREDENTIALS.md
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# ML 模型（二進位大檔，不上傳）
+ml/models/*.pkl
+
+# 前端
+node_modules/
+frontend/dist/
+frontend/node_modules/
+
+# 訓練產出物
+catboost_info/
+ml/models/*.json
+
+# 暫存檔
+.backfill_progress
+*.log
+
+# 系統
+.DS_Store
+Thumbs.db
