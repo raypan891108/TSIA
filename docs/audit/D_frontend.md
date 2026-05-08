@@ -6,7 +6,7 @@
 
 ## D1 🟡 API client 無統一錯誤處理與重試邏輯
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `frontend/src/api/client.ts`
 
 ### 問題
@@ -49,8 +49,8 @@ client.interceptors.response.use(
 
 ## D2 🟢 缺乏請求取消機制
 
-**狀態：** 待處理  
-**檔案：** `frontend/src/pages/MLPrediction.tsx`, `frontend/src/pages/StockDetail.tsx`
+**狀態：** ✅ 已完成  
+**檔案：** `frontend/src/pages/MLPrediction.tsx`, `frontend/src/api/ml.ts`
 
 ### 問題
 使用者快速切換頁面或重複點擊時，舊的請求仍在執行，可能：

@@ -6,8 +6,8 @@
 
 ## E1 🟡 關鍵查詢缺 `(stock_id, date)` 複合索引
 
-**狀態：** 待處理  
-**檔案：** `db/migrations/001_init_schema.sql`
+**狀態：** ✅ 已完成  
+**檔案：** `db/migrations/003_add_composite_indexes.sql`
 
 ### 問題
 ML 訓練 SQL 和預測 API 大量使用以下模式：
@@ -47,8 +47,8 @@ CREATE INDEX IF NOT EXISTS idx_monthly_revenue_stock_year_month
 
 ## E2 🟡 預測 SQL 的 LATERAL Subquery 未驗證執行計畫
 
-**狀態：** 待處理  
-**檔案：** `ml/predict.py` → `_predict_stock_v4/v5/v6()`
+**狀態：** ⚠️ 待驗證（人工執行 `EXPLAIN ANALYZE`，索引 E1 完成後即可進行）  
+**檔案：** `ml/predict.py` → `_predict_stock_v4/v5/v6/v7()`
 
 ### 問題
 v4 以後的預測 SQL 包含 5 個 LATERAL JOIN（月營收、新聞情緒、大股東、期貨 OI 等），尚未用 `EXPLAIN ANALYZE` 驗證執行計畫，在資料量增加後可能出現效能問題。

@@ -6,7 +6,7 @@
 
 ## A1 🔴 `.env` 含真實 secrets，不應進版本控制
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `.env`
 
 ### 問題
@@ -46,7 +46,7 @@ LINE_BOT_CHANNEL_ACCESS_TOKEN=
 
 ## A2 🔴 CORS 設定全開
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `api/main.py`
 
 ### 問題
@@ -77,7 +77,7 @@ app.add_middleware(
 
 ## A3 🔴 排程任務失敗無告警也不重試
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `api/scheduler.py`
 
 ### 問題
@@ -107,7 +107,7 @@ def with_retry(fn, retries=3, delay=60):
 
 ## A4 🟡 LINE Webhook 簽章驗證可被繞過
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `api/routers/bot.py`
 
 ### 問題
@@ -126,7 +126,7 @@ def _verify_signature(body: bytes, signature: str) -> bool:
 
 ## A5 🟡 JWT Token 存在 localStorage（XSS 風險）
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `frontend/src/context/AuthContext.tsx`
 
 ### 問題
@@ -154,7 +154,7 @@ response.set_cookie(
 
 ## A6 🟡 JWT 有預設弱密鑰
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `api/auth.py`
 
 ### 問題
