@@ -34,11 +34,11 @@ export default function Reports() {
   const currentPage = Math.floor(offset / PAGE_SIZE) + 1
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
+    <div className="p-4 sm:p-6 lg:p-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">GPT 分析報告</h1>
-          <p className="text-slate-500 mt-1">共 {data?.total ?? '—'} 份報告</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-800">GPT 分析報告</h1>
+          <p className="text-slate-500 mt-1 text-sm sm:text-base">共 {data?.total ?? '—'} 份報告</p>
         </div>
         {/* 篩選列 */}
         <div className="flex gap-2 flex-wrap items-center">
@@ -47,20 +47,20 @@ export default function Reports() {
             value={search}
             onChange={handleFilterChange(setSearch)}
             placeholder="股票代號…"
-            className="w-36 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full sm:w-36 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           <input
             type="date"
             value={dateFrom}
             onChange={handleFilterChange(setDateFrom)}
-            className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 sm:flex-none min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           <span className="text-slate-400 text-sm">～</span>
           <input
             type="date"
             value={dateTo}
             onChange={handleFilterChange(setDateTo)}
-            className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 sm:flex-none min-w-0 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           {(search || dateFrom || dateTo) && (
             <button
@@ -73,7 +73,7 @@ export default function Reports() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
         {isLoading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
@@ -83,14 +83,14 @@ export default function Reports() {
             {search ? `找不到「${search}」的報告` : '尚無報告'}
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm table-fixed sm:table-auto">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
                 <Th>股票</Th>
                 <Th>分析日期</Th>
-                <Th>摘要</Th>
-                <Th>產生時間</Th>
-                <Th></Th>
+                <Th className="hidden sm:table-cell">摘要</Th>
+                <Th className="hidden md:table-cell">產生時間</Th>
+                <Th className="w-16 sm:w-auto"></Th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -108,7 +108,7 @@ export default function Reports() {
 
       {/* 分頁 */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4 text-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-4 text-sm gap-3">
           <span className="text-slate-500">第 {currentPage} / {totalPages} 頁</span>
           <div className="flex gap-2">
             <PageBtn label="← 上一頁" disabled={offset === 0} onClick={() => setOffset(o => o - PAGE_SIZE)} />
@@ -120,27 +120,30 @@ export default function Reports() {
   )
 }
 
-function Th({ children }: { children?: React.ReactNode }) {
-  return <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">{children}</th>
+function Th({ children, className = '' }: { children?: React.ReactNode; className?: string }) {
+  return <th className={`px-3 sm:px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide ${className}`}>{children}</th>
 }
 
 function ReportRow({ report, onView }: { report: ReportSummary; onView: () => void }) {
   const firstLine = report.summary?.split('\n').find(l => l.trim()) ?? ''
+  const summaryText = firstLine.replace(/^#+\s*/, '')
   return (
     <tr className="hover:bg-slate-50 transition">
-      <td className="px-5 py-4">
+      <td className="px-3 sm:px-5 py-4">
         <div className="font-semibold text-slate-800">{report.stock_code}</div>
         <div className="text-slate-400 text-xs mt-0.5">{report.stock_name}</div>
+        {/* 手機版：把摘要塞在股票名稱下方 */}
+        <div className="text-slate-500 text-xs mt-1 line-clamp-2 sm:hidden">{summaryText}</div>
       </td>
-      <td className="px-5 py-4 text-slate-600">{report.date}</td>
-      <td className="px-5 py-4 max-w-sm">
-        <p className="text-slate-600 truncate">{firstLine.replace(/^#+\s*/, '')}</p>
+      <td className="px-3 sm:px-5 py-4 text-slate-600 whitespace-nowrap">{report.date}</td>
+      <td className="hidden sm:table-cell px-3 sm:px-5 py-4 max-w-xs lg:max-w-sm">
+        <p className="text-slate-600 truncate">{summaryText}</p>
       </td>
-      <td className="px-5 py-4 text-slate-400 whitespace-nowrap">
+      <td className="hidden md:table-cell px-3 sm:px-5 py-4 text-slate-400 whitespace-nowrap">
         {new Date(report.created_at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
       </td>
-      <td className="px-5 py-4">
-        <button onClick={onView} className="text-blue-600 hover:text-blue-800 text-xs font-medium">
+      <td className="px-3 sm:px-5 py-4 text-right">
+        <button onClick={onView} className="text-blue-600 hover:text-blue-800 text-xs font-medium whitespace-nowrap">
           查看 →
         </button>
       </td>
