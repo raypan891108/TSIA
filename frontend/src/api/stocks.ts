@@ -45,6 +45,14 @@ export interface IndicatorRow {
   volume_ratio: number; atr14?: number
 }
 
+export interface NewsRow {
+  date: string
+  title: string
+  source: string | null
+  url: string | null
+  created_at: string
+}
+
 export async function listIndustries() {
   const { data } = await client.get<{ industries: string[] }>('/api/stocks/industries')
   return data
@@ -83,6 +91,13 @@ export async function getIndicators(code: string, limit = 60) {
 export async function getInstitutional(code: string, limit = 20) {
   const { data } = await client.get<{ stock_code: string; count: number; institutional: InstitutionalRow[] }>(
     `/api/stocks/${code}/institutional`, { params: { limit } }
+  )
+  return data
+}
+
+export async function getNews(code: string, limit = 20) {
+  const { data } = await client.get<{ stock_code: string; count: number; news: NewsRow[] }>(
+    `/api/stocks/${code}/news`, { params: { limit } }
   )
   return data
 }
