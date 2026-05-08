@@ -6,6 +6,7 @@ GET /api/stocks/{stock_code}       — 取得個股基本資料 + 最新快照
 GET /api/stocks/{stock_code}/prices — 歷史股價
 GET /api/stocks/{stock_code}/indicators — 最新技術指標
 GET /api/stocks/{stock_code}/institutional — 最近法人資料
+GET /api/stocks/{stock_code}/news  — 近期新聞
 """
 from typing import Optional
 
@@ -186,6 +187,32 @@ async def get_indicators(stock_code: str, limit: int = Query(20, ge=1, le=2000))
         'stock_code': stock_code,
         'count': len(rows),
         'indicators': [dict(r) for r in rows],
+    }
+
+
+@router.get('/{stock_code}/news')
+async def get_news(stock_code: str, limit: int = Query(20, ge=1, le=100)):
+    """取得個股近期新聞（按日期 + 入庫時間倒序，最多 100 則）"""
+    with db_conn() as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute('SELECT id FROM stocks WHERE stock_code = %s', (stock_code,))
+            row = cur.fetchone()
+            if not row:
+                raise HTTPException(status_code=404, detail=f'股票 {stock_code} 不存在')
+
+            cur.execute("""
+                SELECT date, title, source, url, created_at
+                FROM news_articles
+                WHERE stock_id = %s
+                ORDER BY date DESC, created_at DESC
+                LIMIT %s
+            """, (row['id'], limit))
+            rows = cur.fetchall()
+
+    return {
+        'stock_code': stock_code,
+        'count': len(rows),
+        'news': [dict(r) for r in rows],
     }
 
 

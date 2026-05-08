@@ -6,8 +6,8 @@
 
 ## C1 🟡 v6 特徵資料不足時靜默填 0，無品質警告
 
-**狀態：** 待處理  
-**檔案：** `ml/predict.py` → `_predict_stock_v6()`
+**狀態：** ✅ 已完成  
+**檔案：** `ml/predict.py` → `_predict_stock_v6()`、`_predict_stock_v7()`
 
 ### 問題
 `pos_52w`、`high_52w_ratio` 需要至少 63 個交易日的歷史資料（`WEEKS_52_MIN = 63`）。資料不足時：
@@ -36,8 +36,8 @@ result['v6_features']['data_quality'] = {
 
 ## C2 🟡 模型 .pkl 無 checksum / 訓練來源記錄
 
-**狀態：** 待處理  
-**檔案：** `ml/models/*.pkl`, `ml/train_v6.py`
+**狀態：** ✅ 已完成  
+**檔案：** `ml/models/*.pkl`, `ml/train_v6.py`, `ml/train_v7.py`
 
 ### 問題
 - 無法驗證 pkl 檔案是否被竄改
@@ -75,7 +75,7 @@ with open(MODEL_PATH.with_suffix('.sha256'), 'w') as f:
 
 ## C3 🟡 特徵漂移偵測後無自動動作
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `ml/drift.py`, `ml/predict.py`
 
 ### 問題

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getStock, getPrices, getIndicators, getInstitutional } from '../api/stocks'
+import { getStock, getPrices, getIndicators, getInstitutional, getNews, type NewsRow } from '../api/stocks'
 import { listWatchlist, addToWatchlist, removeFromWatchlist } from '../api/watchlist'
 import KLineChart from '../components/KLineChart'
 import InstitutionalChart from '../components/InstitutionalChart'
@@ -45,6 +45,12 @@ export default function StockDetail() {
   const { data: instData } = useQuery({
     queryKey: ['institutional', code],
     queryFn: () => getInstitutional(code, 20),
+    enabled: !!code,
+  })
+
+  const { data: newsData, isLoading: loadingNews } = useQuery({
+    queryKey: ['news', code],
+    queryFn: () => getNews(code, 20),
     enabled: !!code,
   })
 
@@ -249,6 +255,61 @@ export default function StockDetail() {
         <div className="bg-white rounded-xl border border-slate-200 p-6">
           <GptReport stockCode={code} />
         </div>
+      )}
+
+      {/* 新聞 — tab 之外，兩個 tab 都看得到 */}
+      <NewsSection news={newsData?.news} loading={loadingNews} />
+    </div>
+  )
+}
+
+function NewsSection({ news, loading }: { news?: NewsRow[]; loading: boolean }) {
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 p-5 mt-4">
+      <h2 className="font-semibold text-slate-700 mb-4">
+        新聞
+        {news && news.length > 0 && (
+          <span className="text-slate-400 text-sm font-normal ml-2">（近 {news.length} 則）</span>
+        )}
+      </h2>
+
+      {loading ? (
+        <div className="flex justify-center py-6">
+          <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : !news || news.length === 0 ? (
+        <div className="text-slate-400 text-sm py-4 text-center">尚無新聞資料</div>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {news.map((n, idx) => (
+            <li key={`${n.date}-${idx}`} className="py-3 first:pt-0 last:pb-0">
+              {n.url ? (
+                <a
+                  href={n.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block group"
+                >
+                  <div className="flex items-baseline gap-2 text-xs text-slate-400 mb-1">
+                    <span>{n.date}</span>
+                    {n.source && <span>· {n.source}</span>}
+                  </div>
+                  <p className="text-sm text-slate-700 group-hover:text-blue-600 transition leading-relaxed">
+                    {n.title}
+                  </p>
+                </a>
+              ) : (
+                <>
+                  <div className="flex items-baseline gap-2 text-xs text-slate-400 mb-1">
+                    <span>{n.date}</span>
+                    {n.source && <span>· {n.source}</span>}
+                  </div>
+                  <p className="text-sm text-slate-700 leading-relaxed">{n.title}</p>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

@@ -6,8 +6,8 @@
 
 ## B1 🟡 排程器與 API 強耦合，跑在同一進程
 
-**狀態：** 待處理  
-**檔案：** `api/scheduler.py`, `api/main.py`
+**狀態：** ✅ 已完成  
+**檔案：** `api/scheduler.py`, `api/main.py`, `scheduler_main.py`, `docker-compose.yml`
 
 ### 問題
 APScheduler 直接在 FastAPI 進程內啟動，import 爬蟲、GPT、通知模組。問題：
@@ -38,8 +38,8 @@ scheduler:
 
 ## B2 🟡 模型版本切換在同一進程，無預載機制
 
-**狀態：** 待處理  
-**檔案：** `ml/predict.py`, `api/routers/ml.py`
+**狀態：** ✅ 已完成  
+**檔案：** `ml/predict.py`, `api/routers/ml.py`, `api/main.py`
 
 ### 問題
 每次呼叫不同版本模型時，`_load_artifact()` 才去 `joblib.load()`，第一次呼叫會有明顯延遲（pkl 檔案從磁碟讀取）。六個版本模型都在同一個 Python 進程的 `_artifacts` dict 中共享記憶體。
@@ -62,7 +62,7 @@ async def preload_model():
 
 ## B3 🟡 前端 axios client 無 timeout 設定
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `frontend/src/api/client.ts`
 
 ### 問題
@@ -88,7 +88,7 @@ client.get('/api/gpt/analyze', { timeout: 120000 })
 
 ## B4 🟢 Docker image 版本浮動
 
-**狀態：** 待處理  
+**狀態：** ✅ 已完成  
 **檔案：** `docker-compose.yml`
 
 ### 問題

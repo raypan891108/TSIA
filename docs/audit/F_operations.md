@@ -6,8 +6,8 @@
 
 ## F1 🟡 容器關閉時排程器不等待進行中的任務
 
-**狀態：** 待處理  
-**檔案：** `api/main.py`
+**狀態：** ✅ 已完成  
+**檔案：** `scheduler_main.py`, `docker-compose.yml`
 
 ### 問題
 ```python
