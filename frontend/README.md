@@ -1,50 +1,26 @@
-# React + TypeScript + Vite
+# TSIA 前端
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+TSIA 的網頁介面，使用 React + TypeScript + Vite + Tailwind CSS。
 
-Currently, two official plugins are available:
+## 頁面
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| 路徑 | 頁面 |
+|---|---|
+| `/login` | 登入 |
+| `/` | 首頁 |
+| `/stocks`、`/stocks/:code` | 股票列表、個股詳情（K 線、均線、法人買賣超、GPT 報告） |
+| `/watchlist` | 自選股 |
+| `/reports` | 分析報告 |
+| `/ml` | ML 預測 |
+| `/status` | 系統與排程狀態 |
+| `/admin/users` | 使用者管理（限管理員） |
 
-## Expanding the ESLint configuration
+## 開發
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```bash
+npm install
+npm run dev      # 開發伺服器
+npm run build    # 型別檢查並打包到 dist/
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
-
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+API 位址由環境變數 `VITE_API_URL` 設定（預設 `http://localhost:8000`）。完整系統的啟動方式請看根目錄的 [README](../README.md)。
